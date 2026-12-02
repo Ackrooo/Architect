@@ -30,6 +30,19 @@ jobs:
             exit 1
           fi
 
+      - name: Package extracted source for inspection
+        shell: bash
+        run: |
+          cd architect
+          zip -qr ../architect-source-inspect.zip . -x 'build/*' '.gradle/*'
+          cd ..
+
+      - name: Upload extracted source
+        uses: actions/upload-artifact@v4
+        with:
+          name: architect-source-inspect
+          path: architect-source-inspect.zip
+
       - name: Set up Java 21
         uses: actions/setup-java@v5
         with:
