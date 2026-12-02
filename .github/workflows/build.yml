@@ -17,7 +17,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -25,18 +25,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.10'
-      - name: Verify project files exist
-        run: test -f build.gradle || (echo 'ARCHITECT source is missing. Upload the contents of the architect/ project folder to the repository root, including build.gradle and src/.' && exit 1)
-        working-directory: architect
-      - name: Run core tests
-        run: gradle coreTests
-        working-directory: architect
-      - name: Build Fabric mod
-        run: gradle build
-        working-directory: architect
+      - name: Locate, test, and build project
+        shell: bash
+        run: |
+          if [ -f "architect/build.gradle" ]; then
+            PROJECT_DIR="architect"
+          elif [ -f "build.gradle" ]; then
+            PROJECT_DIR="."
+          else
+            echo "::error::ARCHITECT source is not in this repository. Upload the project files (build.gradle, settings.gradle, gradle.properties, and src/) before building."
+            echo "Repository root contents:"
+            ls -la
+            exit 1
+          fi
+
+          cd "$PROJECT_DIR"
+          gradle coreTests
+          gradle build
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: architect-${{ github.sha }}
-          path: architect/build/libs/*.jar
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
