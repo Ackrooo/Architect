@@ -30,6 +30,9 @@ jobs:
             exit 1
           fi
 
+      - name: Apply ARCHITECT v0.2 upgrades
+        run: python build-v02.py
+
       - name: Package extracted source for inspection
         shell: bash
         run: |
